@@ -1,5 +1,17 @@
 # 版本记录
 
+## 2026-11-29 v0.2.26 同步候选（未合入 stable，未部署）
+
+- 基线为 `origin/suqing/stable` 的 `745b58d6750e912fd5696c46c395c9302759282a`；合入上游正式标签 `v0.2.26`（`9494105c7e350937a61bd78b3f913a5a10867f58`）。源码合并提交 `3d36ab51db80b7ce5fe68550fdd05a7fa971d5f0`，保留 Decisions、生图计费、百炼 TTS 及用量记账补丁。
+- 上游修复 Chat / Responses / Anthropic 工具调用、截断收尾和用量统计，新增账号图片输入模型声明、上游错误统计与渠道实际响应模型展示开关（默认关闭）。
+- 需审查的上游变化：Chat→Responses 因 length 截断改用 `response.incomplete`；Antigravity 全池耗尽改为 503/502；Anthropic 中断流将 message_start 的输出 token 纳入计费；Kimi `k3.1-pro` 裸模型 ID 从零价改用参考价。
+- 唯一合并冲突位于账号提示测试，同时保留本地链接关联断言和上游布局断言。源码 `VERSION` 从标签中滞后的 `0.2.25` 修正为 `0.2.26`。依赖锁和迁移文件相对 stable 均无变化；本轮未连接数据库或执行迁移。
+- 前端按锁文件、私有 store 安装并禁用安装脚本；构建、lint 和 392 个文件的 3252 项测试全部通过。
+- Go 1.27.4 离线单元测试 62 个包通过；审核队列并发与会话绑定的服务层/仓储层定向 race 通过。静态检查首轮发现 Decisions 测试直接以小写键读取 `http.Header`，复用已有 `headerValuesFold` 后该定向用例通过，静态检查复验为 0 issues；未重跑全量单元。
+- 同工作树前端构建后，以项目入口显式传入 `VERSION=0.2.26` 和 `-tags=embed` 构建后端；产物回读版本 `0.2.26`、提交 `3d36ab51db80b7ce5fe68550fdd05a7fa971d5f0` 一致。最后仅更新维护文档，提交和推送收尾不重复测试。
+- 本机没有 Docker，完整 Docker/testcontainers 集成未运行；未发起真实付费上游调用，运行环境未核验。Actions 保持关闭，无 CI 通过结论；候选保持 Draft，等待隔离集成环境与用户审查，不自动合并或部署。
+- 验证日志保存在 sqmc05 `/Users/suqing/.local/share/sub2api/sync/environment/v0.2.26-20261129/`。
+
 ## 2026-11-26 v0.2.25 后端复验与发布准备
 
 - 用户授权联网补齐依赖、后端构建与相关回归，通过后合并 [PR #13](https://github.com/SisyphusSQ/sub2api/pull/13)、打附注标签 `sq/v0.2.25` 并按上一版方式发布 GitHub Release，Actions 保持关闭；部署不在本轮范围内。

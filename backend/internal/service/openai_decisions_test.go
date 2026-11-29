@@ -36,7 +36,7 @@ func TestForwardDecisionsNativeProtocolAndUsage(t *testing.T) {
 	require.JSONEq(t, decisionsResponseFixture, recorder.Body.String())
 	require.Equal(t, "https://api.openai.com/v1/decisions", upstream.lastReq.URL.String())
 	require.Equal(t, "Bearer upstream-secret", upstream.lastReq.Header.Get("Authorization"))
-	require.Equal(t, []string{"7"}, upstream.lastReq.Header["x-end-user"])
+	require.Equal(t, []string{"7"}, headerValuesFold(upstream.lastReq.Header, "x-end-user"))
 	require.Equal(t, []byte(decisionsRequestFixture), upstream.lastBody)
 	require.Equal(t, "dec-123", result.RequestID)
 	require.Equal(t, 1000, result.Usage.InputTokens)
