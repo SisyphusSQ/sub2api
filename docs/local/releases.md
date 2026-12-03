@@ -1,5 +1,23 @@
 # 版本记录
 
+## 2026-12-03 v0.2.27 同步候选（未合入 stable，未部署）
+
+- 从 `origin/suqing/stable` 的 `2c54a5cc131a4b59ebb86d2b79ee0cd1a87d3f91` 合入上游正式标签 `v0.2.27`（`4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5`）；继续使用独立控制克隆、版本工作树及持续持有的共享锁，不修改开发克隆。
+- 上游新增内容审计排除账户、Codex 隐藏自动模式开关与 Chat 会话身份头，改善 Retry-After、连接重置重试、调度缓存及流式审查脱敏。破坏性变化包括 Gemini 4 Argon/Carbon 输入、输出和缓存读取正式价翻倍；配置排除账户后改为选号后审计且被拦截的 RPM、预占额度与并发占用按上游契约不回滚；出字前连接重置同账号重试可能产生供应商重复计费。另有 thinking 默认最大输出预算、Codex 配置模板和 Antigravity system 消息位置变化，须人工审查。
+- 保留 Decisions、生图计费、百炼 TTS 和用量记账实现。仅版本文件出现合并冲突，按正式标签解决为 `0.2.27`；本地两个入口补接上游既有选号后审计门，避免账户排除功能导致漏审，复用现有错误格式和资源释放流程，并新增入口回归。
+- Go 工具链仍为已安装的 1.27.4；上游将 `golang.org/x/image` 从 0.41.0 升至 0.45.0。前端锁文件及迁移文件相对 stable 均无变化，本轮未连接数据库或执行迁移。
+- 前端按冻结锁文件、私有 store 和禁用安装脚本安装，构建、lint 及 394 个文件的 3270 项测试通过。
+- 离线 `make test-unit` 中 47 个包通过、17 个包因缺少 `golang.org/x/image v0.45.0` 无法初始化，整体失败。补丁定向回归同样在初始化阶段受阻，新增审计修复尚未编译或执行；不得将它写成已验证。未下载依赖、未修改依赖锁定。
+- 后端内嵌构建、产物版本核对、服务/仓储定向 race 和 lint 未运行：缺少上述模块。未来构建须先复用本工作树前端资源，再在项目入口显式传入 `VERSION=0.2.27`、`-tags=embed` 并核对实际产物；当前没有候选后端产物通过结论。
+- 发布矩阵测试入口因 Python 环境缺少 PyYAML 无法导入，未安装依赖。Docker/testcontainers 完整集成因本机没有 Docker 未运行；v0.2.26 的单版跳过授权不适用于本版。真实付费上游、运行环境和部署未验证，Actions 保持关闭，不报告 CI 通过。
+- 候选保持 Draft，待用户准备或授权补齐锁定依赖、验证工具和隔离 Docker 环境后，再完成后端及补丁回归；另须审查价格、风控与重试语义。未合并、未部署。
+- 私有日志：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.27-20261203/`。提交和推送收尾复用本轮证据，不重复测试。
+
+## 2026-11-29 v0.2.26 后续接受与 GitHub Release
+
+- 用户另行授权后，[PR #14](https://github.com/SisyphusSQ/sub2api/pull/14) 合入 `suqing/stable`，提交 `2c54a5cc131a4b59ebb86d2b79ee0cd1a87d3f91`；附注标签 `sq/v0.2.26` 指向该提交，正式 GitHub Release 已发布，五个平台压缩包和校验文件共六件附件下载核对 SHA-256。
+- 发布回执：`/Users/suqing/.local/share/sub2api/checks/sq-v0.2.26-github-20261129/publication-receipt.json`。Docker/testcontainers 为用户仅对该版同意跳过的 NOT_RUN / USER_EXCLUDED，不记为 PASS；无后续版本豁免。该次未部署，历史回执不代表当前运行状态。
+
 ## 2026-11-29 v0.2.26 同步候选（未合入 stable，未部署）
 
 - 基线为 `origin/suqing/stable` 的 `745b58d6750e912fd5696c46c395c9302759282a`；合入上游正式标签 `v0.2.26`（`9494105c7e350937a61bd78b3f913a5a10867f58`）。源码合并提交 `3d36ab51db80b7ce5fe68550fdd05a7fa971d5f0`，保留 Decisions、生图计费、百炼 TTS 及用量记账补丁。
