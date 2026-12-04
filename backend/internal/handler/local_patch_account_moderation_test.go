@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
 	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 	"github.com/gin-gonic/gin"
@@ -61,4 +62,71 @@ func TestLocalPatchEndpointsEnforceDeferredAccountModeration(t *testing.T) {
 			require.Empty(t, upstream.hits, "非排除账户的风险内容不得发送到业务上游")
 		})
 	}
+}
+
+func TestBailianRealtimeTextModerationUsesSelectedAccount(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	groupID := int64(7)
+	key := &service.APIKey{GroupID: &groupID, Group: &service.Group{ID: groupID, Platform: service.PlatformBailian}}
+	subject := middleware.AuthSubject{UserID: 99}
+	for _, tc := range []struct {
+		name      string
+		accountID int64
+		segments  []string
+		blockLast bool
+	}{
+		{"first segment", 202, []string{"risky-secret"}, true},
+		{"later segment", 202, []string{"sample ", "risky-secret"}, true},
+		{"keyword spanning segments", 202, []string{"risky-", "secret"}, true},
+		{"excluded account", 101, []string{"sample ", "risky-secret"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			moderation, coordinator := newDeferredModerationTestSuite(t, nil)
+			h := &OpenAIGatewayHandler{contentModerationService: moderation, securityAuditCoordinator: coordinator}
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest(http.MethodGet, "/api-ws/v1/inference", nil)
+			setOpsSelectedAccount(c, tc.accountID, service.PlatformBailian)
+			audit := h.bailianRealtimeTextAudit(c, nil, key, subject, "qwen-audio-3.1-tts-flash")
+			for i, segment := range tc.segments {
+				err := audit(segment)
+				if tc.blockLast && i == len(tc.segments)-1 {
+					require.Error(t, err)
+				} else {
+					require.NoError(t, err)
+				}
+			}
+		})
+	}
+}
+
+type bailianSemanticAuditRecorder struct {
+	inputs []string
+}
+
+func (r *bailianSemanticAuditRecorder) Check(_ context.Context, req securityaudit.Request) (*securityaudit.LegacyDecision, error) {
+	r.inputs = append(r.inputs, service.ExtractContentModerationText(req.Protocol, req.Body))
+	return nil, nil
+}
+
+func TestBailianRealtimeModeratesNewTextAfterLongHistory(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	recorder := &bailianSemanticAuditRecorder{}
+	h := &OpenAIGatewayHandler{securityAuditCoordinator: securityaudit.NewCoordinator(recorder, nil)}
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c.Request = httptest.NewRequest(http.MethodGet, "/api-ws/v1/inference", nil)
+	setOpsSelectedAccount(c, 202, service.PlatformBailian)
+	audit := h.bailianRealtimeTextAudit(c, nil, nil, middleware.AuthSubject{UserID: 99}, "qwen-audio-3.1-tts-flash")
+
+	longText := strings.Repeat("晴", 15000) + "第一段结束"
+	require.NoError(t, audit(longText))
+	require.Contains(t, strings.Join(recorder.inputs, ""), "第一段结束")
+
+	recorder.inputs = nil
+	require.NoError(t, audit("第二段开始"))
+	require.Len(t, recorder.inputs, 1)
+	require.Contains(t, recorder.inputs[0], "第二段开始")
+	require.NotContains(t, recorder.inputs[0], longText)
+
+	require.ErrorContains(t, audit(strings.Repeat("a", 1<<20)), "exceeds limit")
+	require.Len(t, recorder.inputs, 1)
 }

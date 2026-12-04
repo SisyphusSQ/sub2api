@@ -50,6 +50,7 @@
 - `GET /api-ws/v1/inference`：首帧必须是 `run-task`，从 `payload.model` 选择账号。随后使用 `continue-task`、`finish-task` 等原生事件，音频以二进制帧转发。任务结束后可在同一连接内顺序启动同一模型的新任务。
 - `GET /api-ws/v1/realtime?model=qwen3-tts-flash-realtime`：使用 `session.update`、`input_text_buffer.append/commit`、`session.finish`，保留 JSON 音频事件。
 - 切换模型需要新连接；逐段审核与余额预留在文本发往上游之前执行。单个 WS 消息及连接累计审核文本限制为 1 MiB，inference 首帧等待上限 15 秒。
+- 每段文本按当前连接选定的账号审核。长段会拆成多个审核窗口，保留相邻窗口交界处的文本以识别跨段关键词。所有窗口通过后，网关按原始文本段预留余额并转发一次。
 
 ## 计费与故障语义
 

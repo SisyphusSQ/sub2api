@@ -158,8 +158,9 @@ class ReleaseMatrixTest(unittest.TestCase):
     def test_publication_resolves_namespaced_tag_without_changing_release_version(self):
         tag = 'sq/v1.2.3'
         sha = 'a' * 40
+        release.VERSION_FILE.write_text('1.2.3\n')
         with patch.dict(os.environ, {'GITHUB_OUTPUT': 'outputs'}), patch.object(subprocess, 'check_output', return_value=sha) as git:
-            release.plan(argparse.Namespace(ref=tag, dry_run=False, simple=False))
+            release.plan(argparse.Namespace(ref=tag, dry_run=False, simple=False, allow_version_mismatch=False))
         git.assert_called_with(['git', 'rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}'], text=True)
         output = dict(line.split('=', 1) for line in Path('outputs').read_text().splitlines())
         self.assertEqual(output['tag'], tag)

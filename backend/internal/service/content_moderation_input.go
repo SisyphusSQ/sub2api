@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
+	"unicode"
 
 	"github.com/Wei-Shaw/sub2api/internal/pkg/openai_decisions"
 
@@ -17,6 +18,45 @@ func ExtractContentModerationText(protocol string, body []byte) string {
 
 func ExtractContentModerationInput(protocol string, body []byte) ContentModerationInput {
 	return extractContentModerationInput(protocol, body, true)
+}
+
+// ContentModerationTextStream 分段送审连续文本，每个窗口都能完整进入语义审核。
+type ContentModerationTextStream struct {
+	window []rune
+}
+
+func (s *ContentModerationTextStream) Check(text string, audit func(string) error) error {
+	flush := func() error {
+		if err := audit(string(s.window)); err != nil {
+			return err
+		}
+		// 最长关键词可跨两个窗口，保留已经审核的末尾字符供下一窗口匹配。
+		start := max(0, len(s.window)-(maxContentModerationBlockedKeywordRunes-1))
+		s.window = append(s.window[:0], s.window[start:]...)
+		return nil
+	}
+	needsAudit := true
+	for _, r := range text {
+		// 与 normalizeContentModerationText 的空白折叠一致，分段时保留词间空格。
+		if unicode.IsSpace(r) {
+			if len(s.window) == 0 || s.window[len(s.window)-1] == ' ' {
+				continue
+			}
+			r = ' '
+		}
+		s.window = append(s.window, r)
+		needsAudit = true
+		if len(s.window) == maxModerationInputRunes {
+			if err := flush(); err != nil {
+				return err
+			}
+			needsAudit = false
+		}
+	}
+	if needsAudit {
+		return flush()
+	}
+	return nil
 }
 
 // Keyword checks share semantic moderation's current-user boundaries, but must
@@ -59,6 +99,12 @@ func extractContentModerationInputCore(protocol string, body []byte, filterRemin
 	switch protocol {
 	case ContentModerationProtocolOpenAIDecisions:
 		parts, images = openai_decisions.ExtractEvidence(body)
+		if keywordParts != nil {
+			*keywordParts = parts
+		}
+		if !includeImages {
+			images = nil
+		}
 	case ContentModerationProtocolAnthropicMessages:
 		collector.collectLastAnthropicUserMessage(gjson.GetBytes(body, "messages"), &parts, imagesPtr)
 	case ContentModerationProtocolOpenAIChat:
