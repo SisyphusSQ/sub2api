@@ -14,6 +14,7 @@ import (
 	ws "github.com/coder/websocket"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
+	"go.uber.org/zap"
 )
 
 // BailianRealtime 提供百炼原生双向流式入口。
@@ -93,15 +94,10 @@ func (h *OpenAIGatewayHandler) BailianRealtime(c *gin.Context) {
 				release()
 			}
 		}()
-		var textHistory strings.Builder
+		auditText := h.bailianRealtimeTextAudit(c, log, apiKey, subject, model)
 		authorize := func(text string) error {
-			if textHistory.Len()+len(text) > 1<<20 {
-				return errors.New("speech text event exceeds limit")
-			}
-			_, _ = textHistory.WriteString(text)
-			audit, _ := json.Marshal(map[string]any{"messages": []map[string]string{{"role": "user", "content": textHistory.String()}}})
-			if decision := h.checkSecurityAudit(c, log, apiKey, subject, service.ContentModerationProtocolOpenAIChat, model, audit); decision != nil && !decision.AllowNextStage {
-				return errors.New("speech content was rejected")
+			if err := auditText(text); err != nil {
+				return err
 			}
 			subscription, _ := middleware.GetSubscriptionFromContext(c)
 			estimate := service.InflightEstimateRequest{Model: model, Kind: service.InflightEstimateToken, BodyBytes: len(text), MaxTokens: len([]rune(text))*16 + 128}
@@ -119,4 +115,25 @@ func (h *OpenAIGatewayHandler) BailianRealtime(c *gin.Context) {
 		}
 		return h.gatewayService.ProxyBailianTTS(c.Request.Context(), c, client, account, model, first, apiKey, mapping, authorize, record)
 	})
+}
+
+func (h *OpenAIGatewayHandler) bailianRealtimeTextAudit(c *gin.Context, log *zap.Logger, apiKey *service.APIKey, subject middleware.AuthSubject, model string) func(string) error {
+	var stream service.ContentModerationTextStream
+	totalBytes := 0
+	check := func(text string) error {
+		audit, _ := json.Marshal(map[string]any{"messages": []map[string]string{{"role": "user", "content": text}}})
+		// 首段文本到达时账号已绑定，每段沿用 WebSocket 选号后的审计语义。
+		decision := h.checkSecurityAuditStage(c, log, apiKey, subject, service.ContentModerationProtocolOpenAIChat, model, audit, "subsequent_turn")
+		if decision != nil && !decision.AllowNextStage {
+			return errors.New("speech content was rejected")
+		}
+		return nil
+	}
+	return func(text string) error {
+		if totalBytes+len(text) > 1<<20 {
+			return errors.New("speech text event exceeds limit")
+		}
+		totalBytes += len(text)
+		return stream.Check(text, check)
+	}
 }

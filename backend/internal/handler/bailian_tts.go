@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +12,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/pkg/bailiantts"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/ip"
+	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
 	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 	"github.com/gin-gonic/gin"
@@ -160,6 +162,11 @@ func (h *OpenAIGatewayHandler) withBailianAccount(c *gin.Context, model string, 
 		return
 	}
 	account := selection.Account
+	if rejectSelectedAccountIfModerated(c, account.ID, selectionReleaseFunc(selection), func(_ *gin.Context, _ *securityaudit.Decision) {
+		fail(http.StatusForbidden, "permission_error", "Speech content was rejected")
+	}) {
+		return
+	}
 	setOpsSelectedAccount(c, account.ID, account.Platform)
 	release, slot := h.acquireOpenAIAccountSlot(c, apiKey.GroupID, "", selection, false, &started, log, func(status int, kind, code, message string) { fail(status, kind, message) })
 	if slot != openAISlotAcquireOK {
