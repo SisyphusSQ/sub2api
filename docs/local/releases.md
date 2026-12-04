@@ -1,5 +1,15 @@
 # 版本记录
 
+## 2026-12-04 v0.2.27 合并前验收
+
+- [PR #15](https://github.com/SisyphusSQ/sub2api/pull/15) 同步上游正式版，修复源码为 `d1b402508fe2327f4a4c44e22b6f6d9c8d26940d`。Decisions 的关键词检查和语义审核共用协议证据。百炼实时语音按已选账号逐段审核，长文本分窗，保留跨段关键词后再按原段预占和转发。
+- Go 1.27.4 在私有模块缓存中加载锁定的 `golang.org/x/image v0.45.0`，校验与 `go.sum` 一致。后端 `make test-unit` 通过 62 个包，handler、service、repository 定向 race 通过，golangci-lint 报告 0 项问题。Decisions 和百炼 HTTP 的回归均验证被拒绝时返回 403 且业务上游调用为零。
+- sqmc05 的隔离 Docker 虚拟机中，PostgreSQL 18.1 和 Redis 8.4 实际运行，`make test-integration` 通过 56 个包。冻结代码后又核对了受影响的 handler 和 service，service 复用有效 Go 测试缓存。清理完成后虚拟机已停止。
+- 修正自有标签测试夹具，锁定的 PyYAML 6.0.3 环境中发布矩阵 13 项通过。前端沿用 12 月 3 日同一工作树的构建、lint 和 3270 项测试结果。
+- 使用项目构建入口、`VERSION=0.2.27` 与 `-tags=embed` 生成内嵌前端的后端。产物回读版本 `0.2.27` 和上述完整源码 SHA，SHA-256 为 `5b984191d8b5fce3760a443d78039cccc6d18f715cf7973998729ec1bf4952f2`。
+- 沿用上游 Gemini 4 Argon/Carbon 调价、账户排除后的审计时序和同账号连接重置重试。供应商真实账单未核验。本轮交付到自有源码标签 `sq/v0.2.27`，实际合并提交和标签指向以远端记录为准。GitHub Release 附件、镜像和部署单独处理。
+- 私有证据目录为 sqmc05 的 `/Users/suqing/.local/share/sub2api/checks/sq-v0.2.27-20261204/`。以下保留 12 月 3 日候选准备时的历史记录。
+
 ## 2026-12-03 v0.2.27 同步候选（未合入 stable，未部署）
 
 - 从 `origin/suqing/stable` 的 `2c54a5cc131a4b59ebb86d2b79ee0cd1a87d3f91` 合入上游正式标签 `v0.2.27`（`4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5`）；继续使用独立控制克隆、版本工作树及持续持有的共享锁，不修改开发克隆。

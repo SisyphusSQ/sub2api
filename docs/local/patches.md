@@ -1,8 +1,8 @@
 # 补丁清单
 
-稳定源码基线为 v0.2.26（[PR #14](https://github.com/SisyphusSQ/sub2api/pull/14)，提交 `2c54a5cc1`）。自定义补丁按下表记录；候选验证、稳定分支合入及部署分别记录。
+自定义补丁按下表记录。各版本的候选验证、稳定分支合入和部署情况见[版本记录](releases.md)。
 
-`v0.2.27` 同步候选保留 Decisions、生图计费、百炼 TTS 和用量记账补丁。上游内容审计新增账户排除后，复用其选号后审计门补齐 Decisions 与百炼 TTS 入口，避免审计推迟后漏审；新增两个入口的回归用例，因缺少 `golang.org/x/image v0.45.0` 尚未编译或执行。前端构建、lint 和全量 3270 项测试通过；后端和完整集成仍有阻塞，候选未合并、未部署。
+`v0.2.27` 保留 Decisions、生图计费、百炼 TTS 和用量记账补丁。Decisions 和百炼 HTTP 跟随上游的选号后审计，Decisions 协议文本同时用于关键词检查。百炼实时语音按已选账号逐段审核，长文本分窗处理，并保留跨段关键词的上下文。回归覆盖普通账号、排除账号和长连接，合并记录见 [PR #15](https://github.com/SisyphusSQ/sub2api/pull/15)。
 
 `v0.2.26` 后续已通过 PR #14 合入 stable，并发布 `sq/v0.2.26` GitHub Release；Docker/testcontainers 为用户仅对该版同意跳过的 NOT_RUN / USER_EXCLUDED，不记为通过，也不降低后续版本门槛。以下保留该版候选阶段记录。
 
