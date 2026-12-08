@@ -1,5 +1,17 @@
 # 版本记录
 
+## 2026-12-08 v0.2.28 同步候选（未合入 stable，未部署）
+
+- 从 `origin/suqing/stable` 的 `27df3b4577607c51fc337d3cf6ec999a1fbd8bfd` 合入上游正式标签 `v0.2.28`（`aa5d53fe81509314f371d53e3b3aa6495ac88b00`），候选分支为 `suqing/sync/v0.2.28`。合并及构建源码为 `fc09cc0f81e3e7129853af616b95e632b30c9bfd`，继续使用独立控制克隆、共享锁和版本工作树。
+- 上游新增跨平台账号池、Ollama Cloud 独立平台、Codex zstd 与白名单上游 gzip 压缩、Gemini Responses 会话及搜索兼容，并升级前端安全依赖。需要审查：自定义 API Key 不可用统一为 `400 API_KEY_UNAVAILABLE`；失效的 WebSocket `previous_response_id` 显式报错或以 1008 关闭；Chat 转 Claude API Key 默认开启自动提示词缓存，会改变缓存用量与计费构成；跨协议账号池需核对现有分组配置。
+- 保留 Decisions、生图计费、百炼 TTS 和用量记账补丁。12 个冲突文件仅涉及新增平台登记、账号探测分流及测试夹具，合并后前后端均登记 15 个平台，同时保留 Ollama Cloud 和百炼。上游新增调度测试中固定 30 桶的断言不适用于自有平台清单，改为保留总数关系、唯一性检查，并明确检查百炼的 single/forced 桶；未改生产调度逻辑。
+- 前端依赖按冻结锁、私有 store、禁用安装脚本安装；构建、lint、395 个文件的 3326 项测试通过，锁文件与上游正式标签一致。
+- Go 1.27.4 初轮默认缓存缺少 `x/image v0.45.0`，随后复用 12 月 4 日已有私有模块缓存，保持 `GOPROXY=off`、`GOSUMDB=off`、`GOWORK=off`、`GOTOOLCHAIN=local`、只读依赖及最多两个编译并发，未下载 Go 依赖。完整单测 61 包通过，service 仅上述固定桶数断言失败；修正后 4 项 Ollama Cloud 定向测试通过，未重跑全量，不描述为完整套件通过。handler/service/repository 的本地补丁及组合池定向 race 三包通过；静态检查 0 issues（后续仅改测试断言及本文档）；发布矩阵 13 项通过。
+- 前端构建后，通过项目构建入口显式传入 `VERSION=0.2.28`、`-tags=embed` 与源码提交。产物回读版本 `0.2.28`、提交 `fc09cc0f81e3e7129853af616b95e632b30c9bfd`，SHA-256 为 `46e0960e8ea59a693087e582fb1785879876ee913e8c232078ef5d1a5e2c893c`。
+- 专用 PostgreSQL 实际数据库名及 306 条迁移历史摘要与私有清单一致，项目迁移器完成 306 → 307，仅新增 `243_ollama_cloud_channel_monitor_provider.sql`。两个监控 provider CHECK 扩为包含 Ollama Cloud 的超集，均 validated；重复执行无新增。迁移后摘要 `ffa404d5334ad9d402b30ff01fc9a903`、候选源码及迁移树已原子记入私有清单。此为候选测试库状态，未修改生产库；生产规模的锁等待与旧版本回退未验收。
+- 阻塞：现有隔离 Docker runtime 未运行，完整上游 Docker/testcontainers 集成 NOT RUN；未启动虚拟机或安装软件。候选保持 Draft，需准备可用隔离环境并补齐完整集成，审查兼容性与计费变化后再决定合入。v0.2.26 单版豁免不用于本版。未发起真实付费调用；Actions 未作为通过证据，未发 GitHub Release、镜像或部署。
+- 私有证据：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.28-20261208/`。提交、推送及 PR 收尾复用上述证据，不重复测试。
+
 ## 2026-12-04 v0.2.27 合并前验收
 
 - [PR #15](https://github.com/SisyphusSQ/sub2api/pull/15) 同步上游正式版，修复源码为 `d1b402508fe2327f4a4c44e22b6f6d9c8d26940d`。Decisions 的关键词检查和语义审核共用协议证据。百炼实时语音按已选账号逐段审核，长文本分窗，保留跨段关键词后再按原段预占和转发。
