@@ -47,12 +47,14 @@ func TestOllamaCloudPlatform_SchedulerSnapshotPlatforms(t *testing.T) {
 	// 桶数必须与平台数组长度一致：每平台 single+forced，anthropic/gemini 各多一个 mixed。
 	const groupID int64 = 7701
 	require.Equal(t, len(platforms)*2+2, schedulerCanonicalBucketCount())
-	require.Equal(t, 30, schedulerCanonicalBucketCount()) // 14 个具体平台
+	require.Contains(t, platforms, PlatformBailian)
 
 	buckets := schedulerCanonicalBuckets(groupID)
 	require.Len(t, buckets, schedulerCanonicalBucketCount())
 	require.Contains(t, buckets, SchedulerBucket{GroupID: groupID, Platform: PlatformOllamaCloud, Mode: SchedulerModeSingle})
 	require.Contains(t, buckets, SchedulerBucket{GroupID: groupID, Platform: PlatformOllamaCloud, Mode: SchedulerModeForced})
+	require.Contains(t, buckets, SchedulerBucket{GroupID: groupID, Platform: PlatformBailian, Mode: SchedulerModeSingle})
+	require.Contains(t, buckets, SchedulerBucket{GroupID: groupID, Platform: PlatformBailian, Mode: SchedulerModeForced})
 }
 
 // C1 + C2 端到端：ollama_cloud 分组的请求必须能在候选池里选中 ollama_cloud 账号。

@@ -2,6 +2,8 @@
 
 自定义补丁按下表记录。各版本的候选验证、稳定分支合入和部署情况见[版本记录](releases.md)。
 
+`v0.2.28` 同步候选保留 Decisions、生图计费、百炼 TTS 和用量记账补丁，未移除实现；平台清单与探测分流同时保留上游 Ollama Cloud 和本地百炼，调度桶回归按实际平台清单检查。前端、内嵌构建、迁移及定向验证见[版本记录](releases.md)；完整 Docker/testcontainers 集成未运行，候选保持 Draft，未合并、未部署。
+
 `v0.2.27` 保留 Decisions、生图计费、百炼 TTS 和用量记账补丁。Decisions 和百炼 HTTP 跟随上游的选号后审计，Decisions 协议文本同时用于关键词检查。百炼实时语音按已选账号逐段审核，长文本分窗处理，并保留跨段关键词的上下文。回归覆盖普通账号、排除账号和长连接，合并记录见 [PR #15](https://github.com/SisyphusSQ/sub2api/pull/15)。
 
 `v0.2.26` 后续已通过 PR #14 合入 stable，并发布 `sq/v0.2.26` GitHub Release；Docker/testcontainers 为用户仅对该版同意跳过的 NOT_RUN / USER_EXCLUDED，不记为通过，也不降低后续版本门槛。以下保留该版候选阶段记录。
