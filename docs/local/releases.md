@@ -1,5 +1,22 @@
 # 版本记录
 
+## 2026-12-13 v0.2.29 同步候选（未合入 stable，未部署）
+
+- 从 `origin/suqing/stable` 的 `8f6e670eb7dd942b6def0530613a6121c8e10079` 合入上游正式标签 `v0.2.29`（`b0d97176144fddc6e860a011bb43e10397650165`）。继续使用独立控制克隆、共享锁和 `/Users/suqing/Coding/golang/00_self/sub2api-sync-worktrees/v0.2.29` 工作树，分支为 `suqing/sync/v0.2.29`。
+- 上游新增 GPT-6.3 Astra 模型、官方元数据与定价、自定义 OpenAI 中转的 default 档位降级忽略开关，以及 OAuth 重置卡 5h/7d 独立触发窗口；完善推理上限在 HTTP、WebSocket 和组合分组中的应用，并修复模型映射后的冷却。需审查 Fast/Ultrafast、长上下文附加费和订阅豁免；中转计费开关默认关闭，开启后可能按出站高档位计费；`max` 对新模型默认保留，旧模型继续按上游规则归一化。
+- 保留 Decisions、生图计费、百炼 TTS、用量记账和审计补丁，未移除实现。唯一冲突在创建账号表单的平台切换重置：同时保留上游新计费开关清理及本地 Decisions 能力。未夹带重构，依赖与前端锁文件按上游标签保留。
+- 前端使用冻结锁、私有 store、禁用安装脚本安装；构建、lint、396 个文件的 3359 项测试通过。发布矩阵 13 项通过。
+- 后端阻塞：正式版要求 Go 1.27.5，本机已检查的工具链最高为私有 Go 1.27.4，未找到 1.27.5 安装或缓存。`GOTOOLCHAIN=local`、离线及只读依赖下执行 `make test-unit`，入口因版本要求失败，未执行任何后端测试包；不计为测试通过。已检查的模块缓存还缺少 `golang.org/x/net@v0.64.0` 和 `golang.org/x/term@v0.48.0`，未下载依赖或安装工具链。补齐后仍需核对完整依赖可用性。
+- 后端构建、内嵌产物版本核对、lint、race 和完整 Docker/testcontainers 集成均 NOT RUN；现有隔离 Docker runtime 未运行，未启动虚拟机或安装软件。未来须先复用同工作树前端资源，在项目入口显式传入 `VERSION=0.2.29`、`-tags=embed`，并回读真实产物版本；当前没有 0.2.29 后端产物通过结论。
+- 相对 stable 及上游 v0.2.28 均无迁移文件变化；本轮未连接 PostgreSQL/Redis 或执行迁移，专用库 307 条记录仅沿用此前清单，不描述为本轮验证。真实付费上游、供应商账单及生产验收未运行；未发 GitHub Release、镜像或部署，不把缺失 CI checks 视为通过。
+- 候选保持 Draft，待准备或授权补齐 Go 1.27.5、锁定依赖和隔离 Docker 环境后，完成后端及本地补丁回归，再审查兼容性和计费变化决定是否合入。私有证据：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.29-20261213/`。提交与推送收尾复用本轮证据，不重复测试。
+
+## 2026-12-08 v0.2.28 后续验收与源码标签结案
+
+- 用户另行授权后，对候选 `2c7d633f15a936819755065d6565f4dde91abae6` 完成 Go 1.27.4 全量单测 62 包、隔离 Colima Docker 集成 56 包、额外 9 项 Prompt Audit PostgreSQL/Redis 和协议/缓存计费定向 64 项；临时容器清理完成，Colima 已停机。此前固定桶数断言失败及 Docker 缺口已由后续验收解除，不改写早间记录。
+- [PR #16](https://github.com/SisyphusSQ/sub2api/pull/16) 于上海时间 2026-12-08 10:40 合入 stable，提交 `8f6e670eb7dd942b6def0530613a6121c8e10079`；附注源码标签 `sq/v0.2.28` 解引用一致。原同步任务已于当日手动对账结案并保留日报和通知回执。
+- 验收及合并回读证据：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.28-20261208/acceptance/`。截至本轮复查，该标签没有 GitHub Release；真实付费上游、供应商账单与生产验收未运行，未部署。以下保留候选准备阶段记录。
+
 ## 2026-12-08 v0.2.28 同步候选（未合入 stable，未部署）
 
 - 从 `origin/suqing/stable` 的 `27df3b4577607c51fc337d3cf6ec999a1fbd8bfd` 合入上游正式标签 `v0.2.28`（`aa5d53fe81509314f371d53e3b3aa6495ac88b00`），候选分支为 `suqing/sync/v0.2.28`。合并及构建源码为 `fc09cc0f81e3e7129853af616b95e632b30c9bfd`，继续使用独立控制克隆、共享锁和版本工作树。
