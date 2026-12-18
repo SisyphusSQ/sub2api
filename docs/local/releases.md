@@ -1,5 +1,23 @@
 # 版本记录
 
+## 2026-12-18 v0.2.30 同步候选（未合入 stable，未部署）
+
+- 从最新 `origin/suqing/stable` 的 `421756125bbf972e84bf3e9107fca241a05cf814` 合入正式标签 `v0.2.30`（`bbdd6de93857a7c3c1a678488f9a963ba4406896`），代码合并提交为 `8f91074e8f324102e54217c1f03c53c25f0c1e21`。使用独立控制克隆、共享锁和 `/Users/suqing/Coding/golang/00_self/sub2api-sync-worktrees/v0.2.30`；无合并冲突，未更改开发克隆或推送 stable。
+- 上游新增默认关闭的 OpenAI OAuth 内存 MP4 `/v1/files` 与非流式 `video_read` 桥接，按账号、渠道、全局顺序选择开关；启用多副本部署时需按 Authorization 保持会话亲和。每轮视频使用量与档位独立计费，生产规模内存和实际供应商计量未验收。
+- Anthropic 非流式客户端断开后默认继续等待上游并计费，最多 1800 秒，期间占用并发槽位；`gateway.non_stream_client_disconnect_timeout=0` 恢复断开即取消。另包含 Codex 提示词缓存和模型目录、WebSocket ID/压缩/失败事件、推理强度记账、Vertex count_tokens 回退、Gemini/智谱/Kimi 限流及余额阈值修复；用量清理界面改为明确预览实际范围。
+- 保留 Decisions、生图计费、百炼 TTS、用量记账和审计补丁，无重复实现移除或无关重构。依赖锁与上游正式标签一致，Go 版本仍为 1.27.5；迁移文件相对上游前版和 stable 均无变化，本轮未连接 PostgreSQL/Redis 或执行迁移。
+- 使用已有 Go 1.27.5、上一版私有模块缓存及私有 GOCACHE，保持 GOTOOLCHAIN=local、GOPROXY=off、GOSUMDB=off、GOWORK=off、-mod=readonly、最多两个编译并发；未安装工具或下载 Go 依赖。全量单测入口通过 63 个包，14416 项顶层用例、19019 项子用例通过，41 项显式跳过（数据库、真实服务及专用运行条件），跳过项不计为通过。完整列表见私有 go-unit-summary.json。
+- 前端冻结锁、私有 store、禁用安装脚本安装；构建、lint、399 个文件的 3393 项测试通过。发布矩阵 13 项通过。静态检查 0 issues；定向 race 共 544 项顶层用例与 585 项子用例通过，覆盖断连计费、视频内存配额/租约/取消、路由、协议及本地补丁；无匹配用例而仅编译的包不计入 race 用例通过。
+- 前端构建后，通过项目 Makefile 和 embed 标签显式传入 VERSION=0.2.30。产物回读版本 0.2.30、提交 `8f91074e8f324102e54217c1f03c53c25f0c1e21` 一致，SHA-256 `4930cb6ef2607c3d5a6195fe104d9547fe1c08391dbf8d398e4279729fdfc987`。后续维护记录提交不改变业务代码；提交和推送收尾不重复测试。
+- 阻塞：现有隔离 Docker runtime 未运行，完整 Docker/testcontainers 集成 NOT RUN；数据库作用域、Prompt Audit 等被跳过用例仍未补验。未启动虚拟机、未安装 Docker；Actions 保持关闭，不报告 CI 通过。候选保持 Draft，需准备或授权启用隔离环境并补齐集成，审查断连计费和视频功能风险后再决定合入。真实付费上游、供应商账单和生产验收未运行；未发 GitHub Release、镜像或部署。
+- 私有证据：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.30-20261218/`。本任务已核对 ACTIVE 与每日 09:00 规则，按 Asia/Shanghai 执行；历史验收不替代本版验收。
+
+## 2026-12-13 v0.2.29 后续验收、合并及 GitHub Release 结案
+
+- 用户另行授权补齐 Go 1.27.5 与隔离 Colima 验收后，候选 `177913d358297b6f8ded38aa87813705c61bd2b5` 通过 62 包单测、56 包 Docker 集成及补充数据库/race 验收；临时容器清理、Colima 停机。原工具链与集成缺口已由后续验收结案，不改写早间记录，也不降低后续版本门槛。
+- [PR #17](https://github.com/SisyphusSQ/sub2api/pull/17) 合入 stable，提交 `421756125bbf972e84bf3e9107fca241a05cf814`；附注标签 `sq/v0.2.29` 解引用一致，GitHub Release 已发布，五个平台压缩包和 checksums.txt 共六件于 12 月 13 日下载核对 SHA-256。未发布 GHCR 镜像，未部署。
+- 验收证据：`/Users/suqing/.local/share/sub2api/sync/environment/v0.2.29-20261213/acceptance/`；发布回执：`/Users/suqing/.local/share/sub2api/checks/sq-v0.2.29-github-20261213/publication-receipt.json`。后续日检仅回读元数据，未重复附件下载校验或生产验收。以下保留候选准备阶段记录。
+
 ## 2026-12-13 v0.2.29 同步候选（未合入 stable，未部署）
 
 - 从 `origin/suqing/stable` 的 `8f6e670eb7dd942b6def0530613a6121c8e10079` 合入上游正式标签 `v0.2.29`（`b0d97176144fddc6e860a011bb43e10397650165`）。继续使用独立控制克隆、共享锁和 `/Users/suqing/Coding/golang/00_self/sub2api-sync-worktrees/v0.2.29` 工作树，分支为 `suqing/sync/v0.2.29`。
